@@ -47,7 +47,7 @@ $("f").onsubmit=function(e){e.preventDefault();var p=norm($("p").value),a=docume
 if(!p){s.textContent="Skriv passordet først.";$("p").focus();return}
 synlig(false);document.body.className="sjekk";$("b").disabled=true;s.textContent="Sjekker passordet …";
 hent("sjekk.bin").then(function(b){return nokkel(p,new Uint8Array(b,0,16)).then(function(x){k=x;return apne(k,b)}).catch(function(){throw new Error("feil")})})
-.then(function(){document.body.className="apen";lager($("h").checked?p:null);return hent(a+".bin?v=ee92b7ff")}).then(function(b){s.textContent="Åpner …";return apne(k,b)})
+.then(function(){document.body.className="apen";lager($("h").checked?p:null);return hent(a+".bin?v=2647386f")}).then(function(b){s.textContent="Åpner …";return apne(k,b)})
 .then(function(d){d=new Uint8Array(d);if(d[0]===31&&d[1]===139)d=PAKKUT(d);var t=new TextDecoder().decode(d);t=t.replace('<nav class="meny"',function(m){return konto(a,p)+m});document.open();document.write(t);document.close()})
 .catch(function(x){$("b").disabled=false;document.body.className=x.message==="feil"?"feil":"";if(x.message==="feil")synlig(true);s.textContent=x.message==="feil"?"Passordet stemte ikke. Sjekk stavingen og prøv igjen.":x.message==="nett"?"Fikk ikke hentet siden. Sjekk nettet og prøv igjen.":"Noe gikk galt. Last siden på nytt og prøv igjen."})};
 var bytt=gjemt("slektstre-bytt"),na=gjemt("slektstre-na"),q=location.search;
