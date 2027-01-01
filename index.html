@@ -34,10 +34,10 @@ x.onload=function(){x.status===200&&x.response?slutt(ok,x.response):slutt(nei,ne
 // Hver bit prøves inntil seks ganger, med litt lengre pause for hver gang.
 function hent(u,f,n){n=n||0;return en(u,f).catch(function(e){if(e.message==="ny"||n>=5)throw e;if(f)f(0);if(n>0)s.textContent="Mistet forbindelsen. Prøver igjen …";return new Promise(function(ok){setTimeout(ok,400*Math.pow(2,n))}).then(function(){return hent(u,f,n+1)})})}
 // Siden ligger i biter på 1 MB. Biter som er hentet, beholdes hvis noe går galt underveis.
-var D={"lovdal": [19, 18688077], "myra": [17, 16076722]},ferdig={};
+var D={"lovdal": [19, 18689201], "myra": [17, 16078135]},ferdig={};
 function hentAlt(a){var n=D[a][0],tot=D[a][1],F=ferdig[a]=ferdig[a]||[],L=[],neste=0;
 function vis(){var b=0;for(var i=0;i<n;i++)b+=F[i]?F[i].byteLength:L[i]||0;s.textContent="Henter … "+Math.min(99,Math.floor(100*b/tot))+" %"}
-function arbeid(){while(neste<n&&F[neste])neste++;if(neste>=n)return Promise.resolve();var i=neste++;return hent(a+"-86cc630a-"+i+".bin",function(x){L[i]=x;vis()}).then(function(b){F[i]=b;vis();return arbeid()})}
+function arbeid(){while(neste<n&&F[neste])neste++;if(neste>=n)return Promise.resolve();var i=neste++;return hent(a+"-bc811868-"+i+".bin",function(x){L[i]=x;vis()}).then(function(b){F[i]=b;vis();return arbeid()})}
 vis();return Promise.all([arbeid(),arbeid(),arbeid()]).then(function(){var ut=new Uint8Array(tot),p=0;for(var i=0;i<n;i++){ut.set(new Uint8Array(F[i]),p);p+=F[i].byteLength}if(p!==tot){ferdig[a]=[];throw new Error("nett")}ferdig[a]=null;return ut.buffer})}
 function nokkel(p,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]).then(function(k){
 return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:N},k,{name:"AES-GCM",length:256},false,["decrypt"])})}
@@ -54,7 +54,7 @@ return '<style>.konto{position:absolute;z-index:21;top:0;left:0;right:0;height:5
 $("f").onsubmit=function(e){e.preventDefault();var p=norm($("p").value),a=valgt,k;
 if(!p){s.textContent="Skriv passordet først.";$("p").focus();return}
 synlig(false);document.body.className="sjekk";$("b").disabled=true;s.textContent="Sjekker passordet …";
-hent("sjekk-86cc630a.bin").then(function(b){return nokkel(p,new Uint8Array(b,0,16)).then(function(x){k=x;return apne(k,b)}).catch(function(){throw new Error("feil")})})
+hent("sjekk-bc811868.bin").then(function(b){return nokkel(p,new Uint8Array(b,0,16)).then(function(x){k=x;return apne(k,b)}).catch(function(){throw new Error("feil")})})
 .then(function(){document.body.className="apen";lager($("h").checked?p:null);return hentAlt(a)}).then(function(b){s.textContent="Åpner …";return apne(k,b)})
 .then(function(d){d=new Uint8Array(d);if(d[0]===31&&d[1]===139)d=PAKKUT(d);var t=new TextDecoder().decode(d);t=t.replace('<nav class="meny"',function(m){return konto(a,p)+m});sist(a);if(maal&&maal!=="start")try{history.replaceState(null,"",location.pathname+"#"+encodeURIComponent(maal))}catch(e){}document.open();document.write(t);document.close()})
 .catch(function(x){$("b").disabled=false;document.body.className=x.message==="feil"?"feil":"";if(x.message==="feil")synlig(true);s.textContent=x.message==="feil"?"Passordet stemte ikke. Sjekk stavingen og prøv igjen.":x.message==="nett"?"Forbindelsen ble brutt. Trykk på knappen igjen, så fortsetter vi der det stoppet.":x.message==="ny"?"Siden er nettopp oppdatert. Last den på nytt og prøv igjen.":"Noe gikk galt ("+(x.name||"feil")+"). Last siden på nytt og prøv igjen."})};
